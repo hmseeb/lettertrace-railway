@@ -4,12 +4,12 @@
   "upstream": {
     "repo": "https://github.com/letterstory/lettertrace",
     "license": "MIT",
-    "commit": "cdc7fcc823bcb82a49f8048aa20da5f1a6e0e112",
-    "$note": "Pinned to a commit, not a tag: the project has no releases yet. package.json says 0.1.0, which is why the image tag is 0.1.0-r4 - the -rN suffix is ours, so a packaging fix can ship without pretending upstream moved."
+    "commit": "abeb92642ac0b585e0c6d367902ac4cccd6e6fb4",
+    "$note": "Pinned to a commit, not a tag: the project has no releases yet. package.json says 0.1.0, which is why the image tag is 0.1.0-r5 - the -rN suffix is ours, so a packaging fix can ship without pretending upstream moved."
   },
 
   "image": {
-    "ref": "ghcr.io/hmseeb/lettertrace-railway:0.1.0-r4",
+    "ref": "ghcr.io/hmseeb/lettertrace-railway:0.1.0-r5",
     "built_from": "https://github.com/hmseeb/lettertrace-railway",
     "$note": "Upstream publishes ghcr.io/letterstory/lettertrace but the package is not anonymously pullable (the registry refuses an anonymous pull token), so Railway could not fetch it even if the topology matched. Ours is built from upstream's own Dockerfile plus the bundled auth/data services described below."
   },
@@ -48,7 +48,7 @@
     },
     {
       "name": "Lettertrace",
-      "image": "ghcr.io/hmseeb/lettertrace-railway:0.1.0-r4",
+      "image": "ghcr.io/hmseeb/lettertrace-railway:0.1.0-r5",
       "start_command": null,
       "$note_start_command": "Deliberately empty. Railway execs a start command raw and DISCARDS the image entrypoint, which is where the whole boot sequence lives. Setting one here would skip the database bootstrap entirely.",
       "healthcheck": {
@@ -106,5 +106,7 @@
   "prompts": [],
   "$note_prompts": "None. Every secret is generated, and the AI provider key is added from inside the app after sign-in, which is where the app verifies it against the provider anyway. Asking for it at deploy time would mean pasting an unverified key into a form that cannot check it.",
 
-  "telemetry": "None enabled. Nothing leaves the deployment except calls to the AI providers the deployer configures, with the deployer's own key."
+  "telemetry": "None enabled. Nothing leaves the deployment except calls to the AI providers the deployer configures, with the deployer's own key.",
+  "$note_telemetry": "Upstream hardcodes two trackers that are NOT env-gated: LetterCoTelemetry (PostHog key, landing page) and, since abeb926, Letter (lettervisit.com key: a tag on every page, an identify call with the signed-in email, a middleware forwarder for bot/AI-agent requests, and an /ask proxy). image/Dockerfile replaces the first and image/strip-tracking.mjs removes the second; both fail the build if a key or tracker host survives. test/contract.sh checks the bundle and served page, test/browser.mjs fails on any request to lettervisit.com or letterstory.com.",
+  "$note_versions": "r5 (2026-11-26): upstream abeb926, GoTrue v2.199.0, PostgREST v16.6 (from v12.2.12; v13-v16 breaking changes reviewed: none apply - default jwt-role-claim-key, PG17, 64-char JWT secret, no params=single-object or limited updates). Supabase's own self-host compose pins PostgREST v14.18; v16.6 passed the contract, browser and real-run tests."
 }

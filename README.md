@@ -139,8 +139,11 @@ so this only happens if it was deleted.
 - **Supabase Storage and Realtime.** The app never calls them.
 - **Social sign-in.** Google and GitHub buttons need OAuth apps registered
   against an external identity service; email and password works out of the box.
-- **The visitor de-anonymisation pixel** upstream runs on its own marketing
-  site. Unset here, as upstream intends for self-hosters.
+- **Upstream's own visitor tracking.** Upstream's code reports page visits,
+  signed-in users and AI crawler hits to its maker's analytics (lettervisit.com
+  and PostHog), with the keys written into the source. The image removes all of
+  it at build time and fails the build if any of it comes back. A deployment
+  sends nothing to anyone except the AI providers you add keys for.
 
 ## Repository layout
 

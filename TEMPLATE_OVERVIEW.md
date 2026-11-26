@@ -111,9 +111,11 @@ on a volume, so take backups from the Railway dashboard if the history matters.
 
 **Deliberately not included.** Supabase Storage and Realtime, because the app
 never calls them. Social sign in, because it needs OAuth apps registered against
-an external identity service, while email and password works immediately. The
-third party visitor tracking pixel upstream runs on its own marketing site,
-which upstream also leaves unset for self hosters.
+an external identity service, while email and password works immediately. Upstream's
+own visitor tracking, which reports page visits and signed in users to its
+maker's analytics with keys written into the source: the image strips it at
+build time, so a deployment sends nothing to anyone except the AI providers you
+add keys for.
 
 ## Why Deploy Lettertrace on Railway?
 
