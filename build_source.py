@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the live source project in Auromations, which is what gets generated
+"""Builds the live source project in My Projects, which is what gets generated
 into the template.
 
 Literal values rather than cross-service references: a
@@ -17,8 +17,8 @@ import sys
 sys.path.insert(0, str(pathlib.Path("~/.claude/skills/create-template-for-railway/scripts").expanduser()))
 import rw  # noqa: E402
 
-WORKSPACE = "fc4796db-2c6c-4354-a564-d4a1d900af53"  # Auromations
-IMAGE = "ghcr.io/hmseeb/lettertrace-railway:0.1.0-r4"
+WORKSPACE = "d10da65a-297f-4ba4-8cef-2fa9bb45fdef"  # My Projects: test deploys go here, never Auromations
+IMAGE = "ghcr.io/hmseeb/lettertrace-railway:0.1.0-r5"
 PG_IMAGE = "ghcr.io/railwayapp-templates/postgres-ssl:17"
 
 

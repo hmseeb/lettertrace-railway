@@ -12,7 +12,7 @@ sys.path.insert(0, str(pathlib.Path("~/.claude/skills/create-template-for-railwa
 import rw  # noqa: E402
 
 TEMPLATE_ID = "8da5d0f3-dacd-4481-8289-b984a745986e"
-WORKSPACE_ID = "fc4796db-2c6c-4354-a564-d4a1d900af53"
+WORKSPACE_ID = "d10da65a-297f-4ba4-8cef-2fa9bb45fdef"  # My Projects: test deploys go here, never Auromations
 
 config = rw.gql(
     "query($id: String!) { template(id: $id) { serializedConfig } }",

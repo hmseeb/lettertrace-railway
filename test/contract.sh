@@ -175,6 +175,18 @@ leak=$(docker exec "$APP" sh -c "grep -rlE 'phc_zVtjM42|marketing_site' /app/.ne
 [ -z "$leak" ] && ok "no upstream company telemetry ships in the bundle" \
                || bad "no upstream company telemetry ships in the bundle" "found in: $leak"
 
+# 12. nor to upstream's visitor tracker. From abeb926 upstream hardcodes a
+#     lettervisit.com key into every page's <head>, identifies signed-in users
+#     by email, forwards bot/AI-agent requests from middleware, and proxies
+#     /ask to lettervisit.com. None of it is env-gated, so all of it is stripped.
+lv=$(docker exec "$APP" sh -c "grep -rlE 'lv_pub_|lettervisit\.com' /app/.next /app/server.js 2>/dev/null | head -3")
+[ -z "$lv" ] && ok "no upstream visitor tracking ships in the bundle" \
+             || bad "no upstream visitor tracking ships in the bundle" "found in: $lv"
+page=$(curl -s "$BASE/login")
+echo "$page" | grep -qE 'lettervisit|lv_pub_' \
+  && bad "the served page loads no visitor tracker" \
+  || ok "the served page loads no visitor tracker"
+
 echo
 echo "== $pass passed, $fail failed =="
 [ "$fail" -eq 0 ] || exit 1

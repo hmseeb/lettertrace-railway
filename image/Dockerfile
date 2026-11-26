@@ -16,9 +16,9 @@
 # Postgres is NOT in here. Railway has a first-class Postgres service and the
 # data must outlive the app container.
 
-ARG LETTERTRACE_REF=cdc7fcc823bcb82a49f8048aa20da5f1a6e0e112
-ARG GOTRUE_VERSION=v2.198.0
-ARG POSTGREST_VERSION=v12.2.12
+ARG LETTERTRACE_REF=abeb92642ac0b585e0c6d367902ac4cccd6e6fb4
+ARG GOTRUE_VERSION=v2.199.0
+ARG POSTGREST_VERSION=v16.6
 
 # ---------------------------------------------------------------- base runtime
 # Ubuntu 24.04 rather than the alpine base upstream uses, because PostgREST's
@@ -55,6 +55,14 @@ RUN test -f components/letterco-telemetry.tsx \
  && printf '"use client";\n\n// Stripped for self-hosting: see the Railway image Dockerfile.\nexport function LetterCoTelemetry() {\n  return null;\n}\n' \
       > components/letterco-telemetry.tsx \
  && ! grep -rnE 'phc_[A-Za-z0-9]{20,}' app components lib
+# Same treatment for upstream's lettervisit.com visitor tracker, hardcoded
+# (not env-gated) since abeb926: a tag on every page, an identify call carrying
+# the signed-in user's email, a middleware forwarder and an /ask proxy. The
+# script asserts each piece exists before removing it; the grep fails the build
+# if any key or tracker host survives anywhere in the source.
+COPY strip-tracking.mjs /tmp/strip-tracking.mjs
+RUN node /tmp/strip-tracking.mjs \
+ && ! grep -rnE 'lv_pub_|lettervisit\.com|letterstory\.com/api/visitors' app components lib middleware.ts next.config.mjs
 # No NEXT_PUBLIC_* build args, same reason upstream refuses them: they would be
 # inlined into the browser bundle and silently override what we set at boot.
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -74,7 +82,7 @@ ARG TARGETARCH
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates xz-utils \
  && case "$TARGETARCH" in \
       amd64) asset="postgrest-${POSTGREST_VERSION}-linux-static-x86-64.tar.xz" ;; \
-      arm64) asset="postgrest-${POSTGREST_VERSION}-ubuntu-aarch64.tar.xz" ;; \
+      arm64) asset="postgrest-${POSTGREST_VERSION}-linux-static-aarch64.tar.xz" ;; \
       *) echo "unsupported architecture: $TARGETARCH" >&2; exit 1 ;; \
     esac \
  && curl -fsSL -o /tmp/pgrst.tar.xz \

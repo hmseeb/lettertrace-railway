@@ -30,6 +30,12 @@ const page = await browser.newPage();
 
 const consoleErrors = [];
 page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(m.text()); });
+// Every host the page talks to. A self-hosted deployment must not call home to
+// upstream's visitor tracker (lettervisit.com) or its rules endpoint.
+const trackerHits = [];
+page.on("request", (r) => {
+  if (/lettervisit\.com|letterstory\.com/i.test(r.url())) trackerHits.push(r.url());
+});
 const failedRequests = [];
 page.on("response", (r) => {
   if (r.status() >= 500) failedRequests.push(`${r.status()} ${r.url()}`);
@@ -38,6 +44,8 @@ page.on("response", (r) => {
 try {
   console.log(`== ${base} ==`);
 
+  // The public landing page is where upstream's tag identifies visitors.
+  await page.goto(`${base}/`, { waitUntil: "networkidle" });
   await page.goto(`${base}/login`, { waitUntil: "networkidle" });
   ok("the sign-in page loads in a browser");
 
@@ -86,6 +94,10 @@ try {
       ? ok("the provider key form is on the settings page")
       : bad("the provider key form is on the settings page");
   }
+
+  trackerHits.length === 0
+    ? ok("no request went to upstream's visitor tracker")
+    : bad("no request went to upstream's visitor tracker", trackerHits.slice(0, 3).join(" | "));
 
   failedRequests.length === 0
     ? ok("no request returned a server error")
