@@ -18,7 +18,7 @@ sys.path.insert(0, str(pathlib.Path("~/.claude/skills/create-template-for-railwa
 import rw  # noqa: E402
 
 WORKSPACE = "d10da65a-297f-4ba4-8cef-2fa9bb45fdef"  # My Projects: test deploys go here, never Auromations
-IMAGE = "ghcr.io/hmseeb/lettertrace-railway:0.1.0-r5"
+IMAGE = "ghcr.io/hmseeb/lettertrace-railway:0.1.0-r6"
 PG_IMAGE = "ghcr.io/railwayapp-templates/postgres-ssl:17"
 
 

@@ -1,13 +1,13 @@
 // Removes upstream's hardcoded visitor tracking before the app is built.
 //
-// From abeb926 upstream ships its own lettervisit.com key in three places, none
-// of them env-gated (earlier commits gated all of it on NEXT_PUBLIC_LETTERVISIT_KEY):
+// From 50bc934 upstream ships its own lettervisit.com key in page tracking and
+// middleware, none of it env-gated (earlier commits gated it on NEXT_PUBLIC_LETTERVISIT_KEY):
 //
 //   components/letter.tsx  a <script> in every page's <head>, plus
 //                          LetterIdentify, which sends the signed-in user's email
 //   middleware.ts          forwards bot/AI-agent page requests (headers, IP) to
 //                          lettervisit.com and polls app.letterstory.com for rules
-//   next.config.mjs        proxies /ask to lettervisit.com
+//   next.config.mjs        used to proxy /ask to lettervisit.com; removed upstream by 50bc934
 //
 // On a self-hosted deployment that would report the deployer's visitors and
 // users to letterstory. Each step asserts the code it removes is really there,
@@ -54,11 +54,13 @@ edit("middleware.ts", (s) => {
   return s.replace(call, "\n");
 });
 
-// 3. The /ask proxy to lettervisit.com.
+// 3. The /ask proxy to lettervisit.com, if this upstream still has one. 50bc934
+// removed it; any other surviving lettervisit reference fails the build.
 edit("next.config.mjs", (s) => {
   const block = /\n  async rewrites\(\) \{\n    return \[\n      \{\n        source: "\/ask",\n        destination: "https:\/\/lettervisit\.com[^"]*",\n      \},\n    \];\n  \},/;
-  if (!block.test(s)) die("next.config.mjs: /ask rewrite not found");
-  return s.replace(block, "");
+  if (block.test(s)) s = s.replace(block, "");
+  if (/lettervisit\.com/.test(s)) die("next.config.mjs: unexpected lettervisit.com reference remains");
+  return s;
 });
 
-console.log("strip-tracking: removed the page tag, identify call, middleware forwarder and /ask proxy");
+console.log("strip-tracking: removed the page tag, identify call and middleware forwarder");

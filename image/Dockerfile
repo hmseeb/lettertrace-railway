@@ -16,7 +16,7 @@
 # Postgres is NOT in here. Railway has a first-class Postgres service and the
 # data must outlive the app container.
 
-ARG LETTERTRACE_REF=abeb92642ac0b585e0c6d367902ac4cccd6e6fb4
+ARG LETTERTRACE_REF=50bc934e510ca08b25ceb738709b391027bc85fb
 ARG GOTRUE_VERSION=v2.199.0
 ARG POSTGREST_VERSION=v16.6
 
@@ -56,7 +56,7 @@ RUN test -f components/letterco-telemetry.tsx \
       > components/letterco-telemetry.tsx \
  && ! grep -rnE 'phc_[A-Za-z0-9]{20,}' app components lib
 # Same treatment for upstream's lettervisit.com visitor tracker, hardcoded
-# (not env-gated) since abeb926: a tag on every page, an identify call carrying
+# (not env-gated) since 50bc934: a tag on every page, an identify call carrying
 # the signed-in user's email, a middleware forwarder and an /ask proxy. The
 # script asserts each piece exists before removing it; the grep fails the build
 # if any key or tracker host survives anywhere in the source.
